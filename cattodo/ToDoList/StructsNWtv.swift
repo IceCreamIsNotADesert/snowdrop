@@ -7,6 +7,11 @@
 
 import SwiftUI
 
+enum SortBy: String, CaseIterable, Identifiable {
+    case name, date, importance
+    var id: Self { self }
+}
+
 struct TodoList: Identifiable, Hashable, Codable {
     var id = UUID()
     var name: String
@@ -19,6 +24,7 @@ struct ToDoItem: Identifiable, Hashable, Codable {
         case incomplete, inProgress, completed
     }
     
+    var dateCreated = Date.now
     var id = UUID()
     var todo: String
     var dueDate: Date?

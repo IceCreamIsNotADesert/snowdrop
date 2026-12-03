@@ -14,6 +14,17 @@ struct AllView: View {
     @State private var completedTasks: [ToDoItem] = []
     @State private var creatingNewTodoItem = false
     @State var newTodoItem = ToDoItem(todo: "", itemProgress: .incomplete, importance: 1)
+    @State private var sortOption: SortBy = .date
+    var sortedTodoItems: [ToDoItem] {
+        switch sortOption {
+        case .name:
+            return todoItems.sorted {$0.todo < $1.todo}
+        case .date:
+            return todoItems.sorted {$0.dateCreated < $1.dateCreated}
+        case .importance:
+            return todoItems.sorted { $0.importance < $1.importance }
+        }
+    }
     
     func getButtonSymbol(todoItem: ToDoItem) -> String {
         switch todoItem.itemProgress {
@@ -28,24 +39,27 @@ struct AllView: View {
     
     var body: some View {
         List {
-            ForEach($todoItems) { $todoItem in
-                if todoItem.itemProgress != .completed {
-                    let buttonSymbol = getButtonSymbol(todoItem: todoItem)
+            ForEach(sortedTodoItems) { currentTodoItem in
+                if currentTodoItem.itemProgress != .completed {
+                    let buttonSymbol = getButtonSymbol(todoItem: currentTodoItem)
                     HStack {
                         Button {
-                            withAnimation(.linear) {
-                                todoItem.itemProgress = .completed
+                            if let _ = todoItems.firstIndex(where: {$0.id == currentTodoItem.id}) {
+                                todoItems[todoItems.firstIndex(where: {$0.id == currentTodoItem.id})!].itemProgress = .completed
                             }
                         } label: {
                             Image(systemName: buttonSymbol)
                         }
                         .buttonStyle(.borderless)
-                        TextField("Task", text: $todoItem.todo)
-                            .onSubmit {
-                                if todoItem.todo == "" {
-                                    todoItems.removeAll(where: {$0.id == todoItem.id})
-                                }
-                            }
+                        if let _ = todoItems.firstIndex(where: {$0.id == currentTodoItem.id}) {
+                            TextField("Task", text: $todoItems[todoItems.firstIndex(where: {$0.id == currentTodoItem.id})!].todo)
+//                                .onSubmit {
+//                                    if todoItems.firstIndex(where: {$0.id == currentTodoItem.id}).todo == "" {
+//                                        todoItems.removeAll(where: {$0.id == todoItem.id})
+//                                    }
+//                                }
+                        }
+                        Divider()
                     }
                 }
             }
@@ -70,39 +84,52 @@ struct AllView: View {
                         }
                 }
             }
-            Button {
-                areCompletedTodoItemsVisible.toggle()
-            } label: {
-                Label("Show completed tasks", systemImage: areCompletedTodoItemsVisible ? "chevron.down" : "chevron.right")
-                    .font(.caption)
-            }
             if areCompletedTodoItemsVisible {
-                ForEach($todoItems) { $todoItem in
-                    if todoItem.itemProgress == .completed {
-                        let buttonSymbol = getButtonSymbol(todoItem: todoItem)
+                ForEach(sortedTodoItems) { currentTodoItem in
+                    if currentTodoItem.itemProgress == .completed {
+                        let buttonSymbol = getButtonSymbol(todoItem: currentTodoItem)
                         HStack {
                             Button {
-                                    todoItem.itemProgress = .incomplete
+                                if let _ = todoItems.firstIndex(where: {$0.id == currentTodoItem.id}) {
+                                    todoItems[todoItems.firstIndex(where: {$0.id == currentTodoItem.id})!].itemProgress = .incomplete
+                                }
                             } label: {
                                 Image(systemName: buttonSymbol)
                             }
                             .buttonStyle(.borderless)
-                            TextField("Task", text: $todoItem.todo)
-                                .onSubmit {
-                                    if todoItem.todo == "" {
-                                        todoItems.removeAll(where: {$0.id == todoItem.id})
-                                    }
-                                }
+                            if let _ = todoItems.firstIndex(where: {$0.id == currentTodoItem.id}) {
+                                TextField("Task", text: $todoItems[todoItems.firstIndex(where: {$0.id == currentTodoItem.id})!].todo)
+    //                                .onSubmit {
+    //                                    if todoItems.firstIndex(where: {$0.id == currentTodoItem.id}).todo == "" {
+    //                                        todoItems.removeAll(where: {$0.id == todoItem.id})
+    //                                    }
+    //                                }
+                            }
+                            Divider()
                         }
                     }
                 }
             }
         }
         .toolbar() {
-            Button {
-                
+            Menu {
+                Text("Filters")
+                Toggle(isOn: $areCompletedTodoItemsVisible) {
+                    Text("Show completed tasks")
+                }
+                Picker (selection: $sortOption) {
+                    ForEach(SortBy.allCases) { sortByOption in
+                        Text("Sort by \(sortByOption.rawValue)").tag(sortByOption)
+                    }
+                } label: {
+                    HStack {
+                        Image(systemName: "arrow.up.arrow.down")
+                        Text("Sort by")
+                    }
+                }
+                .pickerStyle(.inline)
             } label: {
-                Image(systemName: "")
+                Image(systemName: "line.3.horizontal.decrease")
             }
             Button {
                 creatingNewTodoItem = true

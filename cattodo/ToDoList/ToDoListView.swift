@@ -10,7 +10,7 @@ import SwiftPersistence
 
 struct ToDoListView: View {
     
-    @State private var visibility: NavigationSplitViewVisibility = .detailOnly
+    @State private var visibility: NavigationSplitViewVisibility = .automatic
     @Persistent("todoList") private var todoLists: [TodoList] = [
         TodoList(name: "Personal", icon: "person"),
         TodoList(name: "Work", icon: "briefcase")
@@ -43,8 +43,6 @@ struct ToDoListView: View {
                 }
             }
             .navigationTitle("Snowdrop")
-        } content: {
-            ContentUnavailableView("Select a list from the sidebar", systemImage: "doc.text.image.fill")
         } detail: {
             ContentUnavailableView("Select task from a list", systemImage: "doc.text.image.fill")
         }
