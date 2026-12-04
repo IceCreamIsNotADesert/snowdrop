@@ -37,7 +37,7 @@ struct ToDoItem: Identifiable, Hashable, Codable {
     var doesDateHaveTime: Bool
     var itemProgress: ItemStatus
     var subTodos: [ToDoItem]?
-    var list: TodoList?
+    var whatList: TodoList
     var importance: Int
     var repeatEvery: TimeInterval?
     var tags: [Tag]?
