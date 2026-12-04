@@ -13,7 +13,7 @@ struct AllView: View {
     @State private var areCompletedTodoItemsVisible = false
     @State private var completedTasks: [ToDoItem] = []
     @State private var creatingNewTodoItem = false
-    @State var newTodoItem = ToDoItem(todo: "", itemProgress: .incomplete, importance: 0)
+    @State var newTodoItem = ToDoItem(todo: "", doesDateHaveTime: false, itemProgress: .incomplete, importance: 0)
     @State private var newTodoItemNotes = ""
     @State private var newTodoItemDueDate = Date.now
     @State private var sortOption: SortBy = .date
@@ -50,6 +50,13 @@ struct AllView: View {
             return .gray
         }
     }
+    func getDatePickerSelectionForSpecificItem(todoItem: ToDoItem, todoItemIndex: Int?) -> Date {
+        if todoItem.dueDate != nil {
+            return todoItems[todoItemIndex!].dueDate!
+        } else {
+            return Date.now
+        }
+    }
     
     var body: some View {
         VStack(alignment: .leading){
@@ -62,11 +69,22 @@ struct AllView: View {
                 //completed todo items
                 ForEach(sortedTodoItems) { currentTodoItem in
                     if currentTodoItem.itemProgress != .completed {
+                        let dateFormatter: DateFormatter = {
+                            let formatter = DateFormatter()
+                            formatter.dateStyle = .short
+                            if currentTodoItem.doesDateHaveTime != true {
+                                formatter.timeStyle = .none
+                            } else {
+                                formatter.timeStyle = .short
+                            }
+                            return formatter
+                        }()
                         if let _ = todoItems.firstIndex(where: {$0.id == currentTodoItem.id}) {
                             @State var buttonSymbol = getButtonSymbol(todoItem: currentTodoItem)
                             let todoItemIndex = todoItems.firstIndex(where: {$0.id == currentTodoItem.id})
+                            @State var datePickerSelection = getDatePickerSelectionForSpecificItem(todoItem: currentTodoItem, todoItemIndex: todoItemIndex!)
                             @State var priorityButtonColor = getPriorityButtonColor(todoItem: currentTodoItem)
-                            VStack{
+                            VStack {
                                 HStack {
                                     Button {
                                         if currentTodoItem.itemProgress == .incomplete {
@@ -86,19 +104,31 @@ struct AllView: View {
                                                 Text("\(importanceScale[currentTodoItem.importance-1])")
                                                     .foregroundStyle(priorityButtonColor)
                                             }
-//                                            if currentTodoItem.dueDate != nil {
-//                                                DatePicker("date", selection: $editingDateValue)
-//                                                    .frame(alignment: .topLeading)
-//                                            }
+                                            if currentTodoItem.dueDate != nil {
+                                                DatePicker(selection: $datePickerSelection, displayedComponents: currentTodoItem.doesDateHaveTime ? [.date, .hourAndMinute] : .date) {
+                                                    Image(systemName: "calendar")
+                                                }
+                                                .frame(width: .leastNonzeroMagnitude, alignment: .leading)
+                                                .datePickerStyle(.field)
+                                            }
                                             if currentTodoItem.repeatEvery != nil {
                                                 // ADD MENU/PICKER/WTV HERE. PLEASE.
                                             }
+                                            Spacer()
                                         }
                                         .containerRelativeFrame(.horizontal, alignment: .leading)
                                         if currentTodoItem.description != nil {
                                             Text(currentTodoItem.description!)
                                         }
                                     }
+                                }
+                            }
+                            .onAppear() {
+                                dateFormatter.dateStyle = .medium
+                                if currentTodoItem.doesDateHaveTime != true {
+                                    dateFormatter.timeStyle = .none
+                                } else {
+                                    dateFormatter.timeStyle = .short
                                 }
                             }
                         }
@@ -137,20 +167,36 @@ struct AllView: View {
                                     }
                                 }
                                 if newTodoItem.dueDate != nil {
-                                    DatePicker("Due Date", selection: $newTodoItemDueDate, displayedComponents: [.hourAndMinute, .date])
+                                    DatePicker(selection: $newTodoItemDueDate, displayedComponents: [.date]) {}
                                         .datePickerStyle(.graphical)
+                                        .frame(width: .leastNonzeroMagnitude, alignment: .leading)
+                                    if newTodoItem.doesDateHaveTime == true {
+                                        DatePicker(selection: $newTodoItemDueDate, displayedComponents: .hourAndMinute) {}
+                                            .datePickerStyle(.stepperField)
+                                            .frame(width: .leastNonzeroMagnitude, alignment: .leading)
+                                    } else {
+                                        Button {
+                                            newTodoItem.doesDateHaveTime = true
+                                        } label: {
+                                            Label("Time", systemImage: "clock")
+                                        }
+                                        .frame(width: .leastNonzeroMagnitude, alignment: .leading)
+
+                                    }
                                 } else {
                                     Button {
                                         newTodoItem.dueDate = Date.now
                                     } label: {
                                         Label("Due Date", systemImage: "calendar")
                                     }
+                                    .frame(width: .leastNonzeroMagnitude, alignment: .leading)
+
                                 }
                                 Button {
                                     newTodoItem.dueDate = newTodoItemDueDate
                                     todoItems.append(newTodoItem)
                                     creatingNewTodoItem = false
-                                    newTodoItem = ToDoItem(todo: "", itemProgress: .incomplete, importance: 0)
+                                    newTodoItem = ToDoItem(todo: "", doesDateHaveTime: false, itemProgress: .incomplete, importance: 0)
                                     newTodoItemNotes = ""
                                 } label: {
                                     Text("Add")
@@ -168,20 +214,70 @@ struct AllView: View {
                 if areCompletedTodoItemsVisible {
                     ForEach(sortedTodoItems) { currentTodoItem in
                         if currentTodoItem.itemProgress == .completed {
-                            let buttonSymbol = getButtonSymbol(todoItem: currentTodoItem)
-                            HStack {
-                                Button {
-                                    if let _ = todoItems.firstIndex(where: {$0.id == currentTodoItem.id}) {
-                                        todoItems[todoItems.firstIndex(where: {$0.id == currentTodoItem.id})!].itemProgress = .incomplete
+                                let dateFormatter: DateFormatter = {
+                                    let formatter = DateFormatter()
+                                    formatter.dateStyle = .short
+                                    if currentTodoItem.doesDateHaveTime != true {
+                                        formatter.timeStyle = .none
+                                    } else {
+                                        formatter.timeStyle = .short
                                     }
-                                } label: {
-                                    Image(systemName: buttonSymbol)
-                                }
-                                .buttonStyle(.borderless)
+                                    return formatter
+                                }()
                                 if let _ = todoItems.firstIndex(where: {$0.id == currentTodoItem.id}) {
-                                    TextField("Task", text: $todoItems[todoItems.firstIndex(where: {$0.id == currentTodoItem.id})!].todo)
+                                    @State var buttonSymbol = getButtonSymbol(todoItem: currentTodoItem)
+                                    let todoItemIndex = todoItems.firstIndex(where: {$0.id == currentTodoItem.id})
+                                    @State var datePickerSelection = getDatePickerSelectionForSpecificItem(todoItem: currentTodoItem, todoItemIndex: todoItemIndex!)
+                                    @State var priorityButtonColor = getPriorityButtonColor(todoItem: currentTodoItem)
+                                    VStack {
+                                        HStack {
+                                            Button {
+                                                if currentTodoItem.itemProgress == .incomplete {
+                                                    todoItems[todoItemIndex!].itemProgress = .inProgress
+                                                } else if currentTodoItem.itemProgress == .inProgress {
+                                                    todoItems[todoItemIndex!].itemProgress = .completed
+                                                }
+                                            } label: {
+                                                Image(systemName: buttonSymbol)
+                                            }
+                                            .buttonStyle(.borderless)
+                                            .frame(maxHeight: .infinity, alignment: .topLeading)
+                                            VStack(alignment: .leading) {
+                                                TextField("Task", text: $todoItems[todoItemIndex!].todo)
+                                                HStack {
+                                                    if currentTodoItem.importance != 0 {
+                                                        Text("\(importanceScale[currentTodoItem.importance-1])")
+                                                            .foregroundStyle(priorityButtonColor)
+                                                    }
+                                                    if currentTodoItem.dueDate != nil {
+                                                        DatePicker(selection: $datePickerSelection, displayedComponents: currentTodoItem.doesDateHaveTime ? [.date, .hourAndMinute] : .date) {
+                                                            Image(systemName: "calendar")
+                                                        }
+                                                        .frame(width: .leastNonzeroMagnitude, alignment: .leading)
+                                                        .datePickerStyle(.field)
+                                                    }
+                                                    if currentTodoItem.repeatEvery != nil {
+                                                        // ADD MENU/PICKER/WTV HERE. PLEASE.
+                                                    }
+                                                    Spacer()
+                                                }
+                                                .containerRelativeFrame(.horizontal, alignment: .leading)
+                                                if currentTodoItem.description != nil {
+                                                    Text(currentTodoItem.description!)
+                                                }
+                                            }
+                                        }
+                                    }
+                                    .onAppear() {
+                                        dateFormatter.dateStyle = .medium
+                                        if currentTodoItem.doesDateHaveTime != true {
+                                            dateFormatter.timeStyle = .none
+                                        } else {
+                                            dateFormatter.timeStyle = .short
+                                        }
+                                    }
                                 }
-                            }
+                            
                         }
                     }
                 }

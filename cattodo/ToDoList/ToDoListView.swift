@@ -16,8 +16,8 @@ struct ToDoListView: View {
         TodoList(name: "Work", icon: "briefcase", color: "green")
     ]
     @Persistent("todoItems") private var todoItems: [ToDoItem] = [
-        ToDoItem(todo: "Click the + button above to add a new task", itemProgress: ToDoItem.ItemStatus.incomplete, list: TodoList(name: "Personal", icon: "person", color: "blue"), importance: 1),
-        ToDoItem(todo: "achoo", dueDate: Date.now, itemProgress: ToDoItem.ItemStatus.incomplete, importance: 2, repeatEvery: 3600)
+        ToDoItem(todo: "Click the + button above to add a new task", doesDateHaveTime: false, itemProgress: ToDoItem.ItemStatus.incomplete, list: TodoList(name: "Personal", icon: "person", color: "blue"), importance: 1),
+        ToDoItem(todo: "achoo", dueDate: Date.now, doesDateHaveTime: false, itemProgress: ToDoItem.ItemStatus.incomplete, importance: 2, repeatEvery: 3600)
     ]
     
     var body: some View {

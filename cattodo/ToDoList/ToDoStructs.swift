@@ -33,7 +33,8 @@ struct ToDoItem: Identifiable, Hashable, Codable {
     var dateCreated = Date.now
     var id = UUID()
     var todo: String
-    var dueDate: Date?
+    var dueDate: Date? = nil
+    var doesDateHaveTime: Bool
     var itemProgress: ItemStatus
     var subTodos: [ToDoItem]?
     var list: TodoList?
