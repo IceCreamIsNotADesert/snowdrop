@@ -8,7 +8,7 @@
 import SwiftUI
 
 enum SortBy: String, CaseIterable, Identifiable {
-    case name, date, importance
+    case name, dateAdded, importance
     var id: Self { self }
 }
 

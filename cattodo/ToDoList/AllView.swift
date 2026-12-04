@@ -6,9 +6,11 @@
 //
 
 import SwiftUI
+internal import Combine
 
 struct AllView: View {
     
+    let importanceScale = ["Low", "Medium", "High"]
     @Binding var todoItems: [ToDoItem]
     @State private var areCompletedTodoItemsVisible = false
     @State private var completedTasks: [ToDoItem] = []
@@ -16,16 +18,17 @@ struct AllView: View {
     @State var newTodoItem = ToDoItem(todo: "", doesDateHaveTime: false, itemProgress: .incomplete, importance: 0)
     @State private var newTodoItemNotes = ""
     @State private var newTodoItemDueDate = Date.now
-    @State private var sortOption: SortBy = .date
-    let importanceScale = ["Low", "Medium", "High"]
+    @State private var sortOption: SortBy = .dateAdded
+    @State private var areSortOptionsReversed = false
+    @State private var sortButtonSelected = 1
     var sortedTodoItems: [ToDoItem] {
         switch sortOption {
         case .name:
             return todoItems.sorted {$0.todo < $1.todo}
-        case .date:
+        case .dateAdded:
             return todoItems.sorted {$0.dateCreated < $1.dateCreated}
         case .importance:
-            return todoItems.sorted { $0.importance > $1.importance }
+            return todoItems.sorted { $0.importance < $1.importance }
         }
     }
     
@@ -57,6 +60,9 @@ struct AllView: View {
             return Date.now
         }
     }
+    func removeRows(at offsets: IndexSet) {
+        todoItems.remove(atOffsets: offsets)
+    }
     
     var body: some View {
         VStack(alignment: .leading){
@@ -67,7 +73,7 @@ struct AllView: View {
                 .padding(.top)
             List {
                 //completed todo items
-                ForEach(sortedTodoItems) { currentTodoItem in
+                ForEach((areSortOptionsReversed ? sortedTodoItems.reversed() : sortedTodoItems)) { currentTodoItem in
                     if currentTodoItem.itemProgress != .completed {
                         let dateFormatter: DateFormatter = {
                             let formatter = DateFormatter()
@@ -134,6 +140,7 @@ struct AllView: View {
                         }
                     }
                 }
+                .onDelete(perform: removeRows)
                 //creating new items
                 if creatingNewTodoItem {
                     HStack {
@@ -169,19 +176,15 @@ struct AllView: View {
                                 if newTodoItem.dueDate != nil {
                                     DatePicker(selection: $newTodoItemDueDate, displayedComponents: [.date]) {}
                                         .datePickerStyle(.graphical)
-                                        .frame(width: .leastNonzeroMagnitude, alignment: .leading)
                                     if newTodoItem.doesDateHaveTime == true {
                                         DatePicker(selection: $newTodoItemDueDate, displayedComponents: .hourAndMinute) {}
                                             .datePickerStyle(.stepperField)
-                                            .frame(width: .leastNonzeroMagnitude, alignment: .leading)
                                     } else {
                                         Button {
                                             newTodoItem.doesDateHaveTime = true
                                         } label: {
                                             Label("Time", systemImage: "clock")
                                         }
-                                        .frame(width: .leastNonzeroMagnitude, alignment: .leading)
-
                                     }
                                 } else {
                                     Button {
@@ -189,8 +192,6 @@ struct AllView: View {
                                     } label: {
                                         Label("Due Date", systemImage: "calendar")
                                     }
-                                    .frame(width: .leastNonzeroMagnitude, alignment: .leading)
-
                                 }
                                 Button {
                                     newTodoItem.dueDate = newTodoItemDueDate
@@ -212,7 +213,7 @@ struct AllView: View {
                     }
                 }
                 if areCompletedTodoItemsVisible {
-                    ForEach(sortedTodoItems) { currentTodoItem in
+                    ForEach(areSortOptionsReversed ? sortedTodoItems.reversed() : sortedTodoItems) { currentTodoItem in
                         if currentTodoItem.itemProgress == .completed {
                                 let dateFormatter: DateFormatter = {
                                     let formatter = DateFormatter()
@@ -232,11 +233,7 @@ struct AllView: View {
                                     VStack {
                                         HStack {
                                             Button {
-                                                if currentTodoItem.itemProgress == .incomplete {
-                                                    todoItems[todoItemIndex!].itemProgress = .inProgress
-                                                } else if currentTodoItem.itemProgress == .inProgress {
-                                                    todoItems[todoItemIndex!].itemProgress = .completed
-                                                }
+                                                todoItems[todoItemIndex!].itemProgress = .incomplete
                                             } label: {
                                                 Image(systemName: buttonSymbol)
                                             }
@@ -290,17 +287,55 @@ struct AllView: View {
                 Toggle(isOn: $areCompletedTodoItemsVisible) {
                     Text("Show completed tasks")
                 }
-                Picker (selection: $sortOption) {
-                    ForEach(SortBy.allCases) { sortByOption in
-                        Text("Sort by \(sortByOption.rawValue)").tag(sortByOption)
+                Section("Sort by") {
+                    Button {
+                        sortOption = .name
+                        sortButtonSelected = 1
+                        areSortOptionsReversed.toggle()
+                    } label: {
+                        HStack {
+                            if sortButtonSelected == 1 {
+                                Image(systemName: areSortOptionsReversed ? "arrow.up" : "arrow.down")
+                            }
+                            Text("Sort by name")
+                        }
                     }
-                } label: {
-                    HStack {
-                        Image(systemName: "arrow.up.arrow.down")
-                        Text("Sort by")
+                    Button {
+                        sortOption = .name
+                        sortButtonSelected = 2
+                        areSortOptionsReversed.toggle()
+                    } label: {
+                        HStack {
+                            if sortButtonSelected == 2 {
+                                Image(systemName: areSortOptionsReversed ? "arrow.up" : "arrow.down")
+                            }
+                            Text("Sort by date created")
+                        }
+                    }
+                    Button {
+                        sortOption = .name
+                        sortButtonSelected = 3
+                        areSortOptionsReversed.toggle()
+                    } label: {
+                        HStack {
+                            if sortButtonSelected == 3 {
+                                Image(systemName: areSortOptionsReversed ? "arrow.up" : "arrow.down")
+                            }
+                            Text("Sort by priority")
+                        }
                     }
                 }
-                .pickerStyle(.inline)
+//                Picker (selection: $sortOption) {
+//                    ForEach(SortBy.allCases) { sortByOption in
+//                        Text("Sort by \(sortByOption.rawValue)").tag(sortByOption)
+//                    }
+//                } label: {
+//                    HStack {
+//                        Image(systemName: "arrow.up.arrow.down")
+//                        Text("Sort by")
+//                    }
+//                }
+//                .pickerStyle(.inline)
             } label: {
                 Image(systemName: "line.3.horizontal.decrease")
             }
