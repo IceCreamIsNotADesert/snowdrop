@@ -42,6 +42,7 @@ struct cattodoApp: App {
         }
         Window("ToDoList", id: "tdl") {
             ToDoListView()
+                .windowResizeBehavior(.automatic)
         }
         Window("chatBubble", id: "chatBubble") {
             ChatBubbleView()

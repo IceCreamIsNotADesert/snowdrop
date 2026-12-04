@@ -12,11 +12,12 @@ struct ToDoListView: View {
     
     @State private var visibility: NavigationSplitViewVisibility = .automatic
     @Persistent("todoList") private var todoLists: [TodoList] = [
-        TodoList(name: "Personal", icon: "person"),
-        TodoList(name: "Work", icon: "briefcase")
+        TodoList(name: "Personal", icon: "person", color: "blue"),
+        TodoList(name: "Work", icon: "briefcase", color: "green")
     ]
     @Persistent("todoItems") private var todoItems: [ToDoItem] = [
-        ToDoItem(todo: "Click the + button above to add a new task", itemProgress: ToDoItem.ItemStatus.incomplete, list: TodoList(name: "Personal", icon: "person"), importance: 1)
+        ToDoItem(todo: "Click the + button above to add a new task", itemProgress: ToDoItem.ItemStatus.incomplete, list: TodoList(name: "Personal", icon: "person", color: "blue"), importance: 1),
+        ToDoItem(todo: "achoo", dueDate: Date.now, itemProgress: ToDoItem.ItemStatus.incomplete, importance: 2, repeatEvery: 3600)
     ]
     
     var body: some View {

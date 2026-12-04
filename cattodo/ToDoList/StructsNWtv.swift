@@ -16,6 +16,12 @@ struct TodoList: Identifiable, Hashable, Codable {
     var id = UUID()
     var name: String
     var icon: String
+    var color: String
+}
+
+struct Tag: Identifiable, Hashable, Codable {
+    var id = UUID()
+    var tagName: String
 }
 
 struct ToDoItem: Identifiable, Hashable, Codable {
@@ -32,8 +38,8 @@ struct ToDoItem: Identifiable, Hashable, Codable {
     var subTodos: [ToDoItem]?
     var list: TodoList?
     var importance: Int
-    var repeatEvery: String?
-    var tags: [String]?
+    var repeatEvery: TimeInterval?
+    var tags: [Tag]?
     var description: String?
     var deletedDate: Date?
 }
