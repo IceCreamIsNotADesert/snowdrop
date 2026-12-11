@@ -40,13 +40,15 @@ struct cattodoApp: App {
                 .containerBackground(.clear, for: .window)
                 .windowResizeBehavior(.disabled)
         }
-        Window("ToDoList", id: "tdl") {
-            ToDoListView()
-                .windowResizeBehavior(.automatic)
-        }
         Window("chatBubble", id: "chatBubble") {
             ChatBubbleView()
                 .containerBackground(.clear, for: .window)
+        }
+        Window("pomodoro", id: "tomato") {
+            PomodoroView()
+        }
+        Window("image", id: "img") {
+            ImageThing()
         }
         #if os(macOS)
             Settings {

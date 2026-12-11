@@ -20,7 +20,13 @@ class StateMachine {
         let currentAction = catState.catAction
         var newAction = currentAction
         
-        if catState.beingDragged {
+        if catState.draggingThingsIn {
+            if currentAction != .draggingStuff {
+                newAction = .draggingStuff
+                isTimerOn = true
+                timer = 1000
+            }
+        } else if catState.beingDragged {
             print("being dragged")
             if currentAction != .pickedUp {
                 print("pickedup snowdrop")

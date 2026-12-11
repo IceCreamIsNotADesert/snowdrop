@@ -10,7 +10,7 @@ import SwiftUI
 
 //define all the stuff that cat can do
 enum CatActions {
-    case walking, idle, petting, pickedUp
+    case walking, idle, petting, pickedUp, draggingStuff
 }
 
 //what state the cat is in, and some factors affecting it
@@ -19,4 +19,6 @@ struct CatState {
     var DND: Bool = false
     var beingDragged: Bool = false
     var hover: Bool = false
+    var draggingThingsIn: Bool = false
+    var isFocusing: Bool = false
 }

@@ -15,7 +15,8 @@ struct Cat: View {
     
     var orchestrator = Orchestrator()
     let timer = Timer.publish(every: 0.02, on: .main, in: .common).autoconnect()
-    let chatTimer = Timer.publish(every: TimeInterval(Int.random(in: 120...180)), on: .main, in: .common).autoconnect()
+    let chatTimer = Timer.publish(every: TimeInterval(Int.random(in: 50...70)), on: .main, in: .common).autoconnect()
+    let draggingTimer = Timer.publish(every: TimeInterval(Int.random(in: 120...180)), on: .main, in: .common).autoconnect()
     @Environment(\.openWindow) var openWindow
     @GestureState var isDraggingSnowdrop: Bool = false
     
@@ -37,6 +38,9 @@ struct Cat: View {
                             orchestrator.updater(snowdropWindow: window, isDraggingSnowdrop: isDraggingSnowdrop)
                         }
                     }
+                    if orchestrator.windowIdToOpen != nil {
+                        openWindow(id: orchestrator.windowIdToOpen!)
+                    }
                 })
                 .onReceive(chatTimer, perform: { _ in
                     if !UserDefaults.standard.bool(forKey: "DND"){
@@ -44,11 +48,14 @@ struct Cat: View {
                         print("=^..^= meow")
                     }
                 })
+                .onReceive(draggingTimer, perform: { _ in
+                    orchestrator.catState.draggingThingsIn = true
+                })
                 .contextMenu(menuItems: {
                     Button {
-                        openWindow(id: "tdl")
+                        openWindow(id: "tomato")
                     } label: {
-                        Text("open todolist")
+                        Text("Open pomodoro timer")
                     }
                 })
                 .onHover(perform: { isHovering in

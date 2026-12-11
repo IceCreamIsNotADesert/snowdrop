@@ -1,18 +1,18 @@
 //
-//  TodayView.swift
+//  ReminderPermissionView.swift
 //  cattodo
 //
-//  Created by Dhanush  on 2/12/26.
+//  Created by Dhanush  on 9/12/26.
 //
 
 import SwiftUI
 
-struct TodayView: View {
+struct ReminderPermissionView: View {
     var body: some View {
         Text(/*@START_MENU_TOKEN@*/"Hello, World!"/*@END_MENU_TOKEN@*/)
     }
 }
 
 #Preview {
-    TodayView()
+    ReminderPermissionView()
 }

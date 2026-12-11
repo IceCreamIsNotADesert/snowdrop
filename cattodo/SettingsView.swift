@@ -9,7 +9,7 @@ import SwiftUI
 
 struct SettingsView: View {
     
-    enum ReminderApps: String {
+    enum ReminderApps: String, CaseIterable {
         case reminders, special
     }
     

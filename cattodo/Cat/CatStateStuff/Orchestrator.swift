@@ -15,8 +15,10 @@ class Orchestrator {
     var catState = CatState(catAction: .idle)
     private let stateMachine = StateMachine()
     private let walkAction = WalkAction()
+    private let draggingAction = DraggingAction()
     var isSnowdropSpeaking: Bool = false
     var snowdropWindowOrigin = NSPoint(x: 0, y: 0)
+    var windowIdToOpen: String?
     
     @objc func updater(snowdropWindow: NSWindow?, isDraggingSnowdrop: Bool) {
         if isDraggingSnowdrop {
@@ -54,6 +56,17 @@ class Orchestrator {
         if catState.catAction == .walking {
             walkAction.move(window: snowdropWindow!, isStateUpdated: stateMachine.isUpdated)
         }
+        
+        //drag.
+        if catState.catAction == .draggingStuff {
+            draggingAction.draggingStuffIn(window: snowdropWindow!, catState: catState, isStateUpdated: stateMachine.isUpdated)
+            if draggingAction.windowOpeningDecider(catState: catState) != nil {
+                windowIdToOpen = draggingAction.windowOpeningDecider(catState: catState)
+            } else {
+                windowIdToOpen = nil
+            }
+        }
+        catState.draggingThingsIn = false
         
         //reset
         stateMachine.isUpdated = false

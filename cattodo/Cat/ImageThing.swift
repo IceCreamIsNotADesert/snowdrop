@@ -1,13 +1,13 @@
 //
-//  ListView.swift
+//  Image.swift
 //  cattodo
 //
-//  Created by Dhanush  on 2/12/26.
+//  Created by Dhanush  on 7/12/26.
 //
 
 import SwiftUI
 
-struct ListView: View {
+struct ImageThing: View {
     var body: some View {
         Text(/*@START_MENU_TOKEN@*/"Hello, World!"/*@END_MENU_TOKEN@*/)
     }
